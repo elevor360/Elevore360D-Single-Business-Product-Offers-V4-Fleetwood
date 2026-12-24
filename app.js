@@ -22,10 +22,12 @@ function render(){
  renderListing(bs);
  $$('.deal-card').forEach(c=>c.onclick=()=>openBusiness(+c.dataset.id));
 }
+function hasDiscount(b){return b.showDiscount!==false && b.discount!==null && String(b.discount??'').trim()!=='' && Number.isFinite(Number(b.discount)) && Number(b.discount)>0 && Number(b.discount)<=100}
+function discountMarkup(b,cls){return hasDiscount(b)?`<div class="${cls}">${safeText(b.discount)}% OFF</div>`:''}
 function card(b){return `<article class="deal-card" data-id="${b.id}">
  <img src="${img(b)}" alt="${b.name}">
  <div class="cardbody"><span class="category">${b.category||'Local Business'}</span>
- <h3>${b.name}</h3><div class="discount">${b.discount}% OFF</div>
+ <h3>${b.name}</h3>${discountMarkup(b,'discount')}
  <p>${b.offer||''}</p></div></article>`}
 function filter(){
  const q=$('#search').value.trim().toLowerCase(), cat=$('#categories .active')?.dataset.cat||'All';
@@ -45,7 +47,7 @@ function openBusiness(id){
  $('#detail').innerHTML=`<button class="back" onclick="back()">← Back to deals</button>
  <div class="detailHero"><img src="${img(b)}" alt="${b.name}"></div>
  <div class="detailBody"><span class="category">${b.category||''}</span><h2>${b.name}</h2>
- <div class="bigDiscount">${b.discount}% OFF</div><p class="lead">${b.description||''}</p>
+ ${discountMarkup(b,'bigDiscount')}<p class="lead">${b.description||''}</p>
  <button class="showOffer" onclick="showOffer(${b.id})">SHOW THIS APP IN STORE</button>
  <div class="actions">
  ${b.phone?`<a href="tel:${b.phone.replace(/[^+\d]/g,'')}">Call</a>`:''}
@@ -60,11 +62,11 @@ function openBusiness(id){
 function back(){ $('#detail').hidden=true;$('#directory').hidden=false;scrollTo(0,0)}
 function showOffer(id){
  const b=active().find(x=>x.id===id);
- $('#offerModal').innerHTML=`<div class="offerBox"><img src="elevore360d-logo.jpg"><div class="valid">LIVE LOCAL DEAL</div><h2>${b.name}</h2><div class="offerPct">${b.discount}% OFF</div><p>${b.offer||''}</p><strong>SHOW THIS SCREEN BEFORE PAYMENT</strong><small>${b.terms||''}${b.expires?' • Valid until '+b.expires:''}</small><button onclick="closeOffer()">Close</button></div>`;
+ $('#offerModal').innerHTML=`<div class="offerBox"><img src="elevore360d-logo.jpg"><div class="valid">LIVE LOCAL DEAL</div><h2>${b.name}</h2>${discountMarkup(b,'offerPct')}<p>${b.offer||''}</p><strong>SHOW THIS SCREEN BEFORE PAYMENT</strong><small>${b.terms||''}${b.expires?' • Valid until '+b.expires:''}</small><button onclick="closeOffer()">Close</button></div>`;
  $('#offerModal').classList.add('open');
 }
 function closeOffer(){$('#offerModal').classList.remove('open')}
-async function shareDeal(id){const b=active().find(x=>x.id===id),t=`${b.name}: ${b.discount}% off with Elevore360D Local Deals`;if(navigator.share){try{await navigator.share({title:b.name,text:t,url:location.href})}catch(e){}}else{navigator.clipboard?.writeText(t+' '+location.href);alert('Deal copied to clipboard.');}}
+async function shareDeal(id){const b=active().find(x=>x.id===id),t=`${b.name}: ${hasDiscount(b)?b.discount+'% off — ':''}${b.offer||'Discover local offers'} with Elevore360D Local Deals`;if(navigator.share){try{await navigator.share({title:b.name,text:t,url:location.href})}catch(e){}}else{navigator.clipboard?.writeText(t+' '+location.href);alert('Deal copied to clipboard.');}}
 if('serviceWorker'in navigator)navigator.serviceWorker.register('service-worker.js');
 load();
 document.addEventListener('DOMContentLoaded',()=>{const m=document.getElementById('shareAppModal'),o=document.getElementById('shareAppBtn'),c=document.getElementById('closeShareApp'),b=document.getElementById('backToDeals');const hide=()=>{if(m)m.hidden=true};if(o)o.addEventListener('click',()=>{if(m)m.hidden=false});if(c)c.addEventListener('click',hide);if(b)b.addEventListener('click',hide);if(m)m.addEventListener('click',e=>{if(e.target===m)hide()})});

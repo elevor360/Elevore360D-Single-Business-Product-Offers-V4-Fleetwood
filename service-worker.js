@@ -1,4 +1,4 @@
-const CACHE='elevore360d-local-deals-customer-v2-7-facebook';
+const CACHE='elevore360d-local-deals-customer-v2-8-equal-ads';
 const CORE=['./','index.html','style.css','app.js','manifest.json','elevore360d-logo.jpg','icon-192.png','icon-512.png','share-qr.png','install.js'];
 
 self.addEventListener('install', event => {
@@ -9,7 +9,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key))))
+      .then(keys => Promise.all(keys.filter(key => key !== CACHE && key.startsWith('elevore360d-local-deals-customer-')).map(key => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });
